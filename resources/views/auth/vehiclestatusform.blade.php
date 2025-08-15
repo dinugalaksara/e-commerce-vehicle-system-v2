@@ -28,8 +28,7 @@
             </div>
             
             <!-- Form Section -->
-            <form class="p-8 space-y-6">
-                <!-- Search by Plate Number -->
+            <form action="{{ route('vehicle.search') }}" method="GET" class="p-8 space-y-6">
                 <div class="space-y-2">
                     <h2 class="text-lg font-semibold text-gray-800 flex items-center">
                         <i class="fas fa-search mr-2 text-blue-500"></i>
@@ -40,7 +39,7 @@
                             <input 
                                 type="text" 
                                 id="plateNumber" 
-                                name="plateNumber" 
+                                name="plate_number" 
                                 placeholder="Enter plate number" 
                                 class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 required
@@ -50,105 +49,60 @@
                             </div>
                         </div>
                         <button 
-                            type="button" 
+                            type="submit" 
                             class="bg-blue-500 hover:bg-blue-600 text-white px-4 rounded-r-lg transition duration-200"
                         >
                             Search
                         </button>
                     </div>
-                </div>
-                
-                <!-- Divider -->
-                <div class="relative">
-                    <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-gray-300"></div>
-                    </div>
-                    <div class="relative flex justify-center">
-                        <span class="px-2 bg-white text-sm text-gray-500">OR</span>
-                    </div>
-                </div>
-                
-                <!-- Search by VIN -->
-                <div class="space-y-2">
-                    <h2 class="text-lg font-semibold text-gray-800 flex items-center">
-                        <i class="fas fa-barcode mr-2 text-blue-500"></i>
-                        Search by VIN
-                    </h2>
-                    <div class="flex">
-                        <div class="relative flex-grow">
-                            <input 
-                                type="text" 
-                                id="vin" 
-                                name="vin" 
-                                placeholder="Enter 17-digit VIN" 
-                                class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            >
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-fingerprint text-gray-400"></i>
-                            </div>
-                        </div>
-                        <button 
-                            type="button" 
-                            class="bg-blue-500 hover:bg-blue-600 text-white px-4 rounded-r-lg transition duration-200"
-                        >
-                            Search
-                        </button>
-                    </div>
-                </div>
-                
-                <!-- Vehicle Type Quick Select -->
-                <div class="pt-4">
-                    <h2 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-                        <i class="fas fa-car-side mr-2 text-blue-500"></i>
-                        Quick Select Vehicle Type
-                    </h2>
-                    <div class="grid grid-cols-4 gap-3">
-                        <button type="button" class="vehicle-type-btn bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700">
-                            <i class="fas fa-car text-lg"></i>
-                            <span>Car</span>
-                        </button>
-                        <button type="button" class="vehicle-type-btn bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700">
-                            <i class="fas fa-truck-pickup text-lg"></i>
-                            <span>Truck</span>
-                        </button>
-                        <button type="button" class="vehicle-type-btn bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700">
-                            <i class="fas fa-motorcycle text-lg"></i>
-                            <span>Bike</span>
-                        </button>
-                        <button type="button" class="vehicle-type-btn bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700">
-                            <i class="fas fa-bus text-lg"></i>
-                            <span>Bus</span>
-                        </button>
-                    </div>
-                </div>
-                
-                <!-- Advanced Options (Collapsible) -->
-                <div class="pt-2">
-                    <button type="button" class="flex items-center text-blue-600 hover:text-blue-800 text-sm font-medium">
-                        <i class="fas fa-cog mr-2"></i>
-                        Advanced Search Options
-                        <i class="fas fa-chevron-down ml-2 text-xs"></i>
-                    </button>
-                </div>
-                
-                <!-- Submit Button -->
-                <div class="pt-6">
-                    <button 
-                        type="submit" 
-                        class="w-full bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white font-bold py-4 px-4 rounded-lg shadow-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                    >
-                        <i class="fas fa-search mr-2"></i>
-                        Check Vehicle Status
-                    </button>
                 </div>
             </form>
-            
-            <!-- Footer Links -->
-            <div class="bg-gray-50 px-8 py-4 border-t border-gray-200 flex justify-between items-center">
-                <a href="#" class="text-sm text-gray-600 hover:text-blue-600">Need help?</a>
-                <a href="#" class="text-sm text-gray-600 hover:text-blue-600">Privacy Policy</a>
-                <a href="#" class="text-sm text-gray-600 hover:text-blue-600">Terms of Service</a>
-            </div>
+
+            @if(isset($vehicle))
+                <div class="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h3 class="text-lg font-semibold text-green-700">Vehicle Found:</h3>
+                    <p>Plate: {{ $vehicle->licensePlate }}</p>
+                    <p>Make: {{ $vehicle->make }}</p>
+                    <p>Model: {{ $vehicle->model }}</p>
+                    <p>Year: {{ $vehicle->year }}</p>
+
+                    @if($status)
+                        <div class="mt-4 p-3 bg-white rounded-md shadow relative">
+                            <h4 class="font-semibold text-gray-800">Current Status:</h4>
+                            <p>Status: <span class="font-medium text-blue-600">{{ $status->status }}</span></p>
+                            <p>Remarks: {{ $status->remarks ?? 'No remarks' }}</p>
+
+                            @if(Auth::user()->role === 'admin')
+    <div class="mt-4 flex gap-2">
+        <!-- Edit Button -->
+        <button 
+            type="button" 
+            class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-md transition duration-200"
+            onclick="openEditModal({{ $vehicle->id }})"
+        >
+            Edit
+        </button>
+
+        <!-- Delete Button -->
+        <form action="{{ route('vehicle.destroy', $vehicle->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this vehicle?');">
+            @csrf
+            @method('DELETE')
+            <button 
+                type="submit" 
+                class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md transition duration-200"
+            >
+                Delete
+            </button>
+        </form>
+    </div>
+@endif
+
+                        </div>
+                    @endif
+
+                </div>
+            @endif
+
         </div>
     </div>
 
@@ -160,5 +114,56 @@
             @apply mt-2 text-xs font-medium;
         }
     </style>
+
+    <!-- Edit Status Modal -->
+    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg w-full max-w-md p-6 relative">
+            <h3 class="text-xl font-semibold mb-4">Edit Vehicle Status</h3>
+            <form id="editStatusForm" method="POST">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="status_id" id="status_id">
+                
+                <div class="mb-4">
+                    <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
+                    <input type="text" name="status" id="status" class="w-full px-3 py-2 border rounded-md" required>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="remarks" class="block text-sm font-medium text-gray-700">Remarks</label>
+                    <textarea name="remarks" id="remarks" class="w-full px-3 py-2 border rounded-md"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="bg-gray-300 px-4 py-2 rounded" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="bg-blue-500 px-4 py-2 text-white rounded">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+
+    
+
+    <script>
+        function openEditModal(id, status, remarks) {
+            document.getElementById('editModal').classList.remove('hidden');
+            document.getElementById('status_id').value = id;
+            document.getElementById('status').value = status;
+            document.getElementById('remarks').value = remarks;
+
+            // Update the form action dynamically
+            document.getElementById('editStatusForm').action = '/vehicle-status/' + id;
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+    </script>
+
+
+
+
 </body>
 </html>

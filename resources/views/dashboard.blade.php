@@ -38,14 +38,13 @@
           <a href="{{ route('vehicle.status.create') }}" class="block px-4 py-2 rounded hover:bg-gray-700 transition duration-150">
             Vehicle Repair Status
           </a>
-          <a href="{{ route('logout') }}" 
-             onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-             class="block px-4 py-2 rounded hover:bg-gray-700 transition duration-150">
-            Logout
-          </a>
-          <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
-              @csrf
-          </form>
+          <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">
+                Logout
+            </button>
+  `       </form>
+
         </div>
       </nav>
 
@@ -67,13 +66,26 @@
             </div>
           </div>
         </div>
-
+      
         <div class="px-6 py-4 border-b">
-          <div class="flex justify-between items-center">
-            <h1 class="text-2xl font-semibold">Welcome, {{ auth()->user()->name }}</h1>
-            <div class="text-sm text-gray-500">Last updated: <span id="current-date"></span></div>
-          </div>
+    <div class="flex justify-between items-center">
+        <div class="p-6 bg-white rounded shadow">
+            {{-- Added mb-4 class for a bottom margin --}}
+            <h1 class="mb-4">Welcome, {{ Auth::user()->name }}</h1>
+            
+            @auth
+                @if(Auth::user()->role === 'admin')
+                <div class="flex space-x-2">
+                    <a href="{{ route('admin.dashboard') }}" class="btn bg-blue-500 px-4 py-2 rounded">Admin Panel</a>
+                    <a href="{{ route('admin.products.index') }}" class="btn bg-green-500 px-4 py-2 rounded">Manage Products</a>
+                </div>
+                @endif
+            @endauth
         </div>
+
+        <div class="text-sm text-gray-500">Last updated: <span id="current-date"></span></div>
+    </div>
+</div>
 
         @if (session('success'))
           <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mx-4 mt-4">
@@ -91,7 +103,7 @@
               </div>
               <div>
                 <h5 class="text-lg font-medium text-gray-500">Total Vehicles</h5>
-                <p class="text-3xl font-bold mt-1">1,248</p>
+                <p class="text-3xl font-bold mt-1">{{ $totalVehicles ?? 0 }}</p>
               </div>
             </div>
           </div>
@@ -104,8 +116,8 @@
               </div>
               <div>
                 <h5 class="text-lg font-medium text-gray-500">Active Orders</h5>
-                <p class="text-3xl font-bold mt-1">36</p>
-                <p class="text-sm text-green-600 mt-1"><i class="fas fa-arrow-up"></i> 12% from last month</p>
+                <p class="text-3xl font-bold mt-1">{{ $activeOrders ?? 0 }}</p>
+                <p class="text-sm text-green-600 mt-1"><i class="fas fa-arrow-up"></i> Active vehicles</p>
               </div>
             </div>
           </div>
@@ -118,8 +130,8 @@
               </div>
               <div>
                 <h5 class="text-lg font-medium text-gray-500">Pending Payments</h5>
-                <p class="text-3xl font-bold mt-1">8</p>
-                <p class="text-sm text-red-600 mt-1"><i class="fas fa-exclamation-circle"></i> 3 overdue</p>
+                <p class="text-3xl font-bold mt-1">{{ $pendingPayments ?? 0 }}</p>
+               
               </div>
             </div>
           </div>
@@ -255,7 +267,7 @@
             <h2 class="text-2xl font-bold text-gray-800 flex items-center">
               <i class="fas fa-clock mr-3 text-primary"></i> Recent Activity
             </h2>
-            <a href="#" class="text-primary hover:underline">View All</a>
+            <a href="{{ route('vehicle.list') }}" class="text-primary hover:underline">View All</a>
           </div>
           
           <div class="overflow-x-auto">
@@ -270,6 +282,7 @@
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-200">
+                @forelse($recentVehicles as $vehicle)
                 <tr>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="flex items-center">
@@ -277,28 +290,45 @@
                         <i class="fas fa-car text-blue-600"></i>
                       </div>
                       <div class="ml-4">
-                        <div class="text-sm font-medium text-gray-900">Toyota Camry</div>
-                        <div class="text-sm text-gray-500">ABC-1234</div>
+                        <div class="text-sm font-medium text-gray-900">{{ $vehicle->make }} {{ $vehicle->model }}</div>
+                        <div class="text-sm text-gray-500">{{ $vehicle->licensePlate }}</div>
                       </div>
                     </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm text-gray-900">John Smith</div>
-                    <div class="text-sm text-gray-500">john@example.com</div>
+                    <div class="text-sm text-gray-900">{{ $vehicle->ownerName }}</div>
+                    <div class="text-sm text-gray-500">{{ $vehicle->ownerEmail ?? 'N/A' }}</div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm text-gray-900">Today, 10:30 AM</div>
+                    <div class="text-sm text-gray-900">{{ $vehicle->created_at->format('M d, Y H:i A') }}</div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                      Active
-                    </span>
+                    @if($vehicle->statuses->count() > 0)
+                      @php
+                        $latestStatus = $vehicle->statuses->sortByDesc('created_at')->first();
+                      @endphp
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                        {{ $latestStatus->status === 'active' ? 'bg-green-100 text-green-800' : 
+                           ($latestStatus->status === 'pending_payment' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800') }}">
+                        {{ ucfirst(str_replace('_', ' ', $latestStatus->status)) }}
+                      </span>
+                    @else
+                      <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                        No Status
+                      </span>
+                    @endif
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <a href="#" class="text-primary hover:underline">View</a>
+                    <a href="{{ route('vehicle.list') }}" class="text-primary hover:underline">View</a>
                   </td>
                 </tr>
-                <!-- Additional rows would go here -->
+                @empty
+                <tr>
+                  <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+                    No vehicles found. <a href="{{ route('vehicle.create') }}" class="text-primary hover:underline">Register your first vehicle</a>
+                  </td>
+                </tr>
+                @endforelse
               </tbody>
             </table>
           </div>

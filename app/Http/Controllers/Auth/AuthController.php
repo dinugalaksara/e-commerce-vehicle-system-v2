@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use App\Models\User;
+use App\Models\Vehicle;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -74,7 +75,22 @@ class AuthController extends Controller
     public function dashboard(): RedirectResponse|View
     {
         if (Auth::check()) {
-            return view('dashboard');
+            // Get vehicle statistics from database
+            $totalVehicles = Vehicle::count();
+            $activeOrders = Vehicle::whereHas('statuses', function($query) {
+                $query->where('status', 'active');
+            })->count();
+            $pendingPayments = Vehicle::whereHas('statuses', function($query) {
+                $query->where('status', 'pending_payment');
+            })->count();
+            
+            // Get recent vehicles for the activity table
+            $recentVehicles = Vehicle::with('statuses')
+                ->latest()
+                ->take(5)
+                ->get();
+            
+            return view('dashboard', compact('totalVehicles', 'activeOrders', 'pendingPayments', 'recentVehicles'));
         }
 
         return redirect('login')->withErrors(['access' => 'Oops! You do not have access']);
@@ -89,8 +105,10 @@ class AuthController extends Controller
             'name'     => $data['name'],
             'email'    => $data['email'],
             'password' => Hash::make($data['password']),
+            'role'     => $data['role'] ?? 'customer', // default = customer
         ]);
     }
+
 
     /**
      * Log the user out and redirect to login.
@@ -103,3 +121,5 @@ class AuthController extends Controller
         return redirect('login');
     }
 }
+
+

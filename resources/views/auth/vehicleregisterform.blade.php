@@ -28,8 +28,9 @@
 
         <!-- Registration Form -->
         <div class="bg-white p-6 rounded-lg shadow-sm">
-            <form>
+            <form  method="POST"    action="{{ route('vehicle.store') }}"    novalidate>
                 <!-- Vehicle Information Section -->
+                  @csrf
                 <div class="mb-8">
                     <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">
                         <i class="fas fa-car mr-2 text-blue-600"></i>Vehicle Information
@@ -114,44 +115,48 @@
                     </div>
                 </div>
                 
-                <!-- Owner Information Section -->
-                <div class="mb-8">
-                    <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">
-                        <i class="fas fa-user-tie mr-2 text-blue-600"></i>Owner Information
-                    </h2>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Owner Name -->
-                        <div>
-                            <label for="ownerName" class="block text-sm font-medium text-gray-700 mb-1">Owner Name*</label>
-                            <input type="text" id="ownerName" name="ownerName" required
-                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                                placeholder="John Smith">
-                        </div>
-                        
-                        <!-- Owner Email -->
-                        <div>
-                            <label for="ownerEmail" class="block text-sm font-medium text-gray-700 mb-1">Owner Email</label>
-                            <input type="email" id="ownerEmail" name="ownerEmail"
-                                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                                placeholder="owner@example.com">
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Additional Notes Section -->
-                <div class="mb-8">
-                    <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">
-                        <i class="fas fa-edit mr-2 text-blue-600"></i>Additional Information
-                    </h2>
-                    
-                    <div>
-                        <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-                        <textarea id="notes" name="notes" rows="3"
-                            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                            placeholder="Any additional notes about the vehicle..."></textarea>
-                    </div>
-                </div>
+
+<!-- Owner Information Section -->
+<div class="mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">
+        <i class="fas fa-user-tie mr-2 text-blue-600"></i>Owner Information
+    </h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Owner Name -->
+        <div>
+            <label for="ownerName" class="block text-sm font-medium text-gray-700 mb-1">Owner Name*</label>
+            <input type="text" id="ownerName" name="ownerName" required
+                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="John Smith">
+        </div>
+        
+        <!-- Owner Email -->
+        <div>
+            <label for="ownerEmail" class="block text-sm font-medium text-gray-700 mb-1">Owner Email*</label>
+            <input type="email" id="ownerEmail" name="ownerEmail" required
+                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="owner@example.com">
+        </div>
+
+        <!-- Owner Phone -->
+        <div>
+            <label for="ownerPhone" class="block text-sm font-medium text-gray-700 mb-1">Owner Phone*</label>
+            <input type="text" id="ownerPhone" name="ownerPhone" required
+                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="+94 77 123 4567">
+        </div>
+
+        <!-- Owner Address -->
+        <div>
+            <label for="ownerAddress" class="block text-sm font-medium text-gray-700 mb-1">Owner Address*</label>
+            <input type="text" id="ownerAddress" name="ownerAddress" required
+                class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                placeholder="123 Main Street, Colombo">
+        </div>
+    </div>
+</div>
+
                 
                 <!-- Form Actions -->
                 <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
